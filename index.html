@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terra-Voya IoT</title>
+
+  <style>
+    :root {
+      --green-dark: #496f42;
+      --green-main: #83a96b;
+      --green-soft: #dcebd2;
+      --brown-dark: #6b4e3d;
+      --brown-main: #b99578;
+      --brown-soft: #e8d4bf;
+      --cream: #fff8ed;
+      --red-dark: #a14d42;
+      --shadow: 0 18px 45px rgba(80, 70, 50, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #dcebd2 0%, transparent 35%),
+        radial-gradient(circle at bottom right, #e8d4bf 0%, transparent 35%),
+        var(--cream);
+      color: var(--brown-dark);
+      overflow-x: hidden;
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    .page.active { display: block; }
+
+    #welcomePage.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-card {
+      width: min(780px, 95%);
+      padding: 55px 40px;
+      text-align: center;
+      border-radius: 35px;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(15px);
+      animation: fadeUp 0.8s ease;
+    }
+
+    .logo {
+      font-size: 70px;
+      margin-bottom: 12px;
+    }
+
+    .tagline {
+      display: inline-block;
+      padding: 9px 16px;
+      margin: 0 0 18px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .welcome-card h1 {
+      margin: 0;
+      font-size: clamp(38px, 7vw, 75px);
+      color: var(--brown-dark);
+    }
+
+    .welcome-card h1 span { color: var(--green-dark); }
+
+    .hero-text {
+      max-width: 620px;
+      margin: 25px auto 35px;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      transition: 0.25s ease;
+    }
+
+    #startBtn {
+      padding: 15px 35px;
+      font-size: 18px;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, var(--green-main), var(--green-dark));
+      box-shadow: 0 12px 25px rgba(73, 111, 66, 0.28);
+    }
+
+    #startBtn:hover { transform: translateY(-4px); }
+
+    .header {
+      width: min(1150px, 100%);
+      margin: 0 auto 25px;
+      padding: 22px 28px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 42px);
+      color: var(--green-dark);
+    }
+
+    .header p { margin: 8px 0 0; }
+
+    .status {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: white;
+      white-space: nowrap;
+    }
+
+    .status.online { background: var(--green-dark); }
+    .status.offline { background: var(--red-dark); }
+
+    .offline-bubble {
+      width: min(650px, 95%);
+      margin: 90px auto 0;
+      padding: 35px;
+      text-align: center;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 2px dashed var(--brown-main);
+      box-shadow: var(--shadow);
+      animation: bubblePulse 1.8s infinite ease-in-out;
+    }
+
+    .offline-bubble h3 {
+      margin: 0 0 10px;
+      font-size: 24px;
+    }
+
+    .dashboard-content {
+      width: min(1150px, 100%);
+      margin: 0 auto;
+    }
+
+    .hidden { display: none !important; }
+
+    .alert {
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border-radius: 20px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(80, 70, 50, 0.12);
+    }
+
+    .alert.warning {
+      background: #fff0cc;
+      color: #765320;
+    }
+
+    .alert.success {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      padding: 24px;
+      min-height: 185px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 12px 30px rgba(80, 70, 50, 0.12);
+      transition: 0.25s ease;
+    }
+
+    .card:hover { transform: translateY(-6px); }
+
+    .card .icon { font-size: 38px; }
+
+    .card h3 {
+      margin: 14px 0 8px;
+      color: var(--green-dark);
+    }
+
+    .card p {
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--brown-dark);
+    }
+
+    .card small {
+      color: #7e6a5a;
+      font-weight: 600;
+    }
+
+    .control-panel,
+    .info-panel {
+      margin-top: 22px;
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 12px 30px rgba(80, 70, 50, 0.12);
+    }
+
+    .control-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .control-panel h3 {
+      margin: 0 0 8px;
+      color: var(--green-dark);
+    }
+
+    .control-panel p,
+    .info-panel p {
+      margin: 6px 0;
+      line-height: 1.6;
+    }
+
+    #waterBtn {
+      padding: 15px 24px;
+      border-radius: 999px;
+      font-size: 16px;
+      color: var(--brown-dark);
+      background: linear-gradient(135deg, var(--brown-soft), var(--brown-main));
+      box-shadow: 0 12px 25px rgba(107, 78, 61, 0.22);
+      white-space: nowrap;
+    }
+
+    #waterBtn:hover { transform: translateY(-4px); }
+
+    #waterBtn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      padding: 15px 24px;
+      border-radius: 999px;
+      background: var(--green-dark);
+      color: white;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      z-index: 99;
+      animation: toastIn 0.3s ease;
+    }
+
+    .floating-leaf {
+      position: fixed;
+      font-size: 45px;
+      opacity: 0.55;
+      z-index: -1;
+      animation: floating 5s ease-in-out infinite;
+    }
+
+    .leaf-1 { top: 12%; left: 8%; }
+    .leaf-2 { top: 18%; right: 9%; animation-delay: 1.2s; }
+    .leaf-3 { bottom: 13%; left: 12%; animation-delay: 2s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-22px) rotate(8deg); }
+    }
+
+    @keyframes bubblePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 18px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .header,
+      .control-panel {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page { padding: 18px; }
+      .welcome-card { padding: 38px 22px; }
+      .cards { grid-template-columns: 1fr; }
+      #waterBtn { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="floating-leaf leaf-1">🌿</div>
+  <div class="floating-leaf leaf-2">🍃</div>
+  <div class="floating-leaf leaf-3">🌱</div>
+
+  <section id="welcomePage" class="page active">
+    <div class="welcome-card">
+      <div class="logo">🌱</div>
+      <p class="tagline">Smart Plant Care berbasis IoT</p>
+      <h1>Welcome To <span>Terra-Voya</span></h1>
+      <p class="hero-text">
+        Siap Menghijaukan Dunia Ini! Terra-Voya membantu kamu merawat tanaman
+        dengan pemantauan suhu, cahaya, kelembapan tanah, dan penyiraman pintar.
+      </p>
+      <button id="startBtn">Mulai! 🚀</button>
+    </div>
+  </section>
+
+  <section id="dashboardPage" class="page">
+    <header class="header">
+      <div>
+        <h2>🌿 Terra-Voya Dashboard</h2>
+        <p>Monitoring tanaman secara real-time melalui MQTT Broker</p>
+      </div>
+      <div id="connectionStatus" class="status offline">IoT Offline</div>
+    </header>
+
+    <div id="offlineBubble" class="offline-bubble">
+      <h3>🔌 Mohon sambungkan perangkat IoT anda terlebih dahulu!</h3>
+      <p>Pastikan ESP32 menyala, terkoneksi WiFi, dan berhasil terhubung ke MQTT Broker.</p>
+    </div>
+
+    <main id="dashboardContent" class="dashboard-content hidden">
+      <div id="wateringAlert" class="alert warning">
+        ⚠️ Tanaman belum disiram hari ini.
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="icon">🌡️</div>
+          <h3>Suhu</h3>
+          <p id="temperature">-- °C</p>
+          <small>DHT22</small>
+        </div>
+
+        <div class="card">
+          <div class="icon">💧</div>
+          <h3>Kelembapan Udara</h3>
+          <p id="humidity">-- %</p>
+          <small>DHT22</small>
+        </div>
+
+        <div class="card">
+          <div class="icon">☀️</div>
+          <h3>Cahaya</h3>
+          <p id="lightStatus">--</p>
+          <small id="ldrRaw">Raw: --</small>
+        </div>
+
+        <div class="card">
+          <div class="icon">🪴</div>
+          <h3>Kondisi Tanah</h3>
+          <p id="soilStatus">--</p>
+          <small id="soilPercent">-- %</small>
+        </div>
+
+        <div class="card">
+          <div class="icon">🚿</div>
+          <h3>Pompa Air</h3>
+          <p id="pumpStatus">--</p>
+          <small id="pumpMode">Mode: --</small>
+        </div>
+
+        <div class="card">
+          <div class="icon">⭐</div>
+          <h3>Poin Tanaman</h3>
+          <p id="points">0 ⭐</p>
+          <small id="streak">Streak: 0 hari</small>
+        </div>
+      </div>
+
+      <section class="control-panel">
+        <div>
+          <h3>Kontrol Penyiraman Manual 💦</h3>
+          <p>Tekan tombol ini untuk menyiram tanaman tanpa menunggu kondisi sensor soil moisture.</p>
+        </div>
+        <button id="waterBtn">Siram Sekarang</button>
+      </section>
+
+      <section class="info-panel">
+        <p><b>Status Penyiraman:</b> <span id="wateredStatus">--</span></p>
+        <p><b>Update Terakhir:</b> <span id="lastUpdate">--</span></p>
+        <p><b>Device ID:</b> <span id="deviceIdText">--</span></p>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast hidden">Tanaman Sudah Disiram Terimakasih 🌱</div>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <script>
+    const MQTT_BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
+
+    // Harus sama dengan DEVICE_ID di ESP32.
+    const DEVICE_ID = "terra-voya-device-01";
+
+    const TOPIC_DATA = `terra-voya/${DEVICE_ID}/data`;
+    const TOPIC_CONTROL = `terra-voya/${DEVICE_ID}/control`;
+    const TOPIC_STATUS = `terra-voya/${DEVICE_ID}/status`;
+
+    const welcomePage = document.getElementById("welcomePage");
+    const dashboardPage = document.getElementById("dashboardPage");
+    const startBtn = document.getElementById("startBtn");
+
+    const connectionStatus = document.getElementById("connectionStatus");
+    const offlineBubble = document.getElementById("offlineBubble");
+    const dashboardContent = document.getElementById("dashboardContent");
+
+    const temperatureEl = document.getElementById("temperature");
+    const humidityEl = document.getElementById("humidity");
+    const lightStatusEl = document.getElementById("lightStatus");
+    const ldrRawEl = document.getElementById("ldrRaw");
+    const soilStatusEl = document.getElementById("soilStatus");
+    const soilPercentEl = document.getElementById("soilPercent");
+    const pumpStatusEl = document.getElementById("pumpStatus");
+    const pumpModeEl = document.getElementById("pumpMode");
+    const wateredStatusEl = document.getElementById("wateredStatus");
+    const lastUpdateEl = document.getElementById("lastUpdate");
+    const deviceIdText = document.getElementById("deviceIdText");
+    const wateringAlert = document.getElementById("wateringAlert");
+    const waterBtn = document.getElementById("waterBtn");
+    const pointsEl = document.getElementById("points");
+    const streakEl = document.getElementById("streak");
+    const toast = document.getElementById("toast");
+
+    let client = null;
+    let lastDataTime = 0;
+    let offlineChecker = null;
+    let lastWateredMillisSeen = Number(localStorage.getItem("terra_lastWateredMillisSeen") || 0);
+
+    deviceIdText.textContent = DEVICE_ID;
+
+    startBtn.addEventListener("click", () => {
+      welcomePage.classList.remove("active");
+      dashboardPage.classList.add("active");
+
+      if (!client) {
+        connectMqtt();
+      }
+    });
+
+    waterBtn.addEventListener("click", () => {
+      if (!client || !client.connected) {
+        showToast("Broker belum terhubung. Tunggu sebentar atau cek internet. 🔌");
+        return;
+      }
+
+      client.publish(TOPIC_CONTROL, "SIRAM", { qos: 0, retain: false });
+
+      waterBtn.disabled = true;
+      waterBtn.textContent = "Mengirim perintah... 💦";
+
+      setTimeout(() => {
+        waterBtn.disabled = false;
+        waterBtn.textContent = "Siram Sekarang";
+      }, 1800);
+    });
+
+    function connectMqtt() {
+      const clientId = "web-terra-voya-" + Math.random().toString(16).substring(2, 10);
+
+      client = mqtt.connect(MQTT_BROKER_URL, {
+        clientId,
+        clean: true,
+        connectTimeout: 30000,
+        reconnectPeriod: 2000
+      });
+
+      client.on("connect", () => {
+        console.log("Website terhubung ke MQTT broker");
+
+        client.subscribe(TOPIC_DATA);
+        client.subscribe(TOPIC_STATUS);
+
+        connectionStatus.textContent = "Broker Online";
+        connectionStatus.classList.remove("offline");
+        connectionStatus.classList.add("online");
+
+        showToast("Website terhubung ke MQTT Broker 🌐");
+      });
+
+      client.on("message", (topic, message) => {
+        const payload = message.toString();
+
+        if (topic === TOPIC_STATUS) {
+          if (payload === "online") {
+            showOnline();
+          } else {
+            showOffline();
+          }
+          return;
+        }
+
+        if (topic === TOPIC_DATA) {
+          try {
+            const data = JSON.parse(payload);
+            lastDataTime = Date.now();
+            showOnline();
+            updateDashboard(data);
+          } catch (error) {
+            console.error("Payload bukan JSON valid:", payload);
+          }
+        }
+      });
+
+      client.on("error", (error) => {
+        console.error("MQTT error:", error);
+        showOffline();
+      });
+
+      client.on("close", () => {
+        console.log("Koneksi MQTT tertutup");
+      });
+
+      if (!offlineChecker) {
+        offlineChecker = setInterval(() => {
+          if (lastDataTime > 0 && Date.now() - lastDataTime > 12000) {
+            showOffline();
+          }
+        }, 3000);
+      }
+    }
+
+    function updateDashboard(data) {
+      temperatureEl.textContent = data.dhtOK && data.temperatureC !== null
+        ? `${Number(data.temperatureC).toFixed(1)} °C`
+        : "-- °C";
+
+      humidityEl.textContent = data.dhtOK && data.humidity !== null
+        ? `${Number(data.humidity).toFixed(1)} %`
+        : "-- %";
+
+      lightStatusEl.textContent = data.lightStatus || "--";
+      ldrRawEl.textContent = `Raw: ${data.ldrRaw ?? "--"}`;
+
+      soilStatusEl.textContent = data.soilStatus || "--";
+      soilPercentEl.textContent = data.soilOK
+        ? `${data.soilPercent}% | Raw: ${data.soilRaw}`
+        : `Sensor tidak terdeteksi | Raw: ${data.soilRaw}`;
+
+      pumpStatusEl.textContent = data.pumpStatus || "--";
+      pumpModeEl.textContent = `Mode: ${data.pumpMode || "--"}`;
+      lastUpdateEl.textContent = new Date().toLocaleTimeString("id-ID");
+
+      if (data.lastWateredMillis && data.lastWateredMillis > lastWateredMillisSeen) {
+        lastWateredMillisSeen = data.lastWateredMillis;
+        localStorage.setItem("terra_lastWateredMillisSeen", String(lastWateredMillisSeen));
+        markWateredToday();
+        showToast("Tanaman Sudah Disiram Terimakasih 🌱");
+      }
+
+      updateWateringStatus();
+      updatePointDisplay();
+    }
+
+    function showOnline() {
+      connectionStatus.textContent = "IoT Online";
+      connectionStatus.classList.remove("offline");
+      connectionStatus.classList.add("online");
+      offlineBubble.classList.add("hidden");
+      dashboardContent.classList.remove("hidden");
+    }
+
+    function showOffline() {
+      connectionStatus.textContent = "IoT Offline";
+      connectionStatus.classList.remove("online");
+      connectionStatus.classList.add("offline");
+      offlineBubble.classList.remove("hidden");
+      dashboardContent.classList.add("hidden");
+    }
+
+    function getTodayString() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function getYesterdayString() {
+      const date = new Date();
+      date.setDate(date.getDate() - 1);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function markWateredToday() {
+      const today = getTodayString();
+      const yesterday = getYesterdayString();
+      const lastWaterDate = localStorage.getItem("terra_lastWaterDate");
+
+      let points = Number(localStorage.getItem("terra_points") || 0);
+      let streak = Number(localStorage.getItem("terra_streak") || 0);
+
+      if (lastWaterDate === today) {
+        updateWateringStatus();
+        updatePointDisplay();
+        return;
+      }
+
+      points += 1;
+      streak = lastWaterDate === yesterday ? streak + 1 : 1;
+
+      localStorage.setItem("terra_lastWaterDate", today);
+      localStorage.setItem("terra_points", String(points));
+      localStorage.setItem("terra_streak", String(streak));
+
+      updateWateringStatus();
+      updatePointDisplay();
+    }
+
+    function updateWateringStatus() {
+      const today = getTodayString();
+      const lastWaterDate = localStorage.getItem("terra_lastWaterDate");
+
+      if (lastWaterDate === today) {
+        wateredStatusEl.textContent = "Tanaman sudah disiram hari ini ✅";
+        wateringAlert.classList.remove("warning");
+        wateringAlert.classList.add("success");
+        wateringAlert.textContent = "✅ Tanaman Sudah Disiram Terimakasih";
+      } else {
+        wateredStatusEl.textContent = "Tanaman belum disiram hari ini ⚠️";
+        wateringAlert.classList.remove("success");
+        wateringAlert.classList.add("warning");
+        wateringAlert.textContent = "⚠️ Tanaman belum disiram hari ini.";
+      }
+    }
+
+    function updatePointDisplay() {
+      const points = Number(localStorage.getItem("terra_points") || 0);
+      const streak = Number(localStorage.getItem("terra_streak") || 0);
+      pointsEl.textContent = `${points} ⭐`;
+      streakEl.textContent = `Streak: ${streak} hari`;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    updateWateringStatus();
+    updatePointDisplay();
+    showOffline();
+  </script>
+</body>
+</html>
